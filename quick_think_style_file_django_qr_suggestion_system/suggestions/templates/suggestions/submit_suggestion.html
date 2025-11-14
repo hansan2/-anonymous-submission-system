@@ -1,0 +1,43 @@
+{% extends "suggestions/base.html" %}
+
+{% block content %}
+<div class="card">
+    <h2>提交匿名建议</h2>
+    <form method="post">
+        {% csrf_token %}
+
+        <div style="margin-bottom: 20px;">
+            <label for="category">建议类型:</label>
+            <select name="category" id="category" style="width: 100%; padding: 10px; margin-top: 5px;">
+                <option value="general">一般建议</option>
+                <option value="improvement">改进建议</option>
+                <option value="complaint">投诉</option>
+                <option value="praise">表扬</option>
+                <option value="other">其他</option>
+            </select>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+            <label for="content">建议内容:</label>
+            <textarea name="content" id="content" 
+                     rows="6" 
+                     placeholder="请输入您的建议内容（最多1000字）"
+                     maxlength="1000"
+                     style="width: 100%; padding: 10px; margin-top: 5px;"
+                     required></textarea>
+        </div>
+
+        <button type="submit" class="btn">提交建议</button>
+    </form>
+</div>
+
+<div class="card">
+    <h3>隐私声明：</h3>
+    <ul>
+        <li>✅ 完全匿名，不记录任何个人信息</li>
+        <li>✅ 不收集手机号、姓名等身份信息</li>
+        <li>✅ 仅记录必要的技术信息用于统计分析</li>
+        <li>✅ 所有数据严格保密</li>
+    </ul>
+</div>
+{% endblock %} 

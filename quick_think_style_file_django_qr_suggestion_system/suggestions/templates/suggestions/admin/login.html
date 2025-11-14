@@ -1,0 +1,17 @@
+{% extends "suggestions/base.html" %}
+
+{% block content %}
+<div class="card" style="max-width: 400px; margin: 50px auto;">
+    <h2 class="text-center">管理员登录</h2>
+    <form method="post">
+        {% csrf_token %}
+        <div style="margin-bottom: 20px;">
+            <label for="password">密码:</label>
+            <input type="password" name="password" id="password" 
+                   style="width: 100%; padding: 10px; margin-top: 5px;" 
+                   required>
+        </div>
+        <button type="submit" class="btn" style="width: 100%;">登录</button>
+    </form>
+</div>
+{% endblock %} 

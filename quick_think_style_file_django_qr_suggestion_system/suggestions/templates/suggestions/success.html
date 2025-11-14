@@ -1,0 +1,14 @@
+{% extends "suggestions/base.html" %}
+
+{% block content %}
+<div class="card text-center">
+    <h2>✅ 提交成功！</h2>
+    <p>感谢您提交建议，我们已经收到您的反馈。</p>
+    <p>您的建议将帮助我们不断改进。</p>
+
+    <div style="margin-top: 30px;">
+        <a href="{% url 'submit_suggestion' %}" class="btn">继续提交建议</a>
+        <a href="{% url 'index' %}" class="btn" style="background: #6c757d;">返回首页</a>
+    </div>
+</div>
+{% endblock %} 

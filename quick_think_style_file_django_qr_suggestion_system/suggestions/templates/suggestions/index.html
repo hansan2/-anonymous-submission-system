@@ -1,0 +1,350 @@
+{#{% extends "suggestions/base.html" %}#}
+{##}
+{#{% block content %}#}
+{#<div class="card text-center">#}
+{#    <h1>匿名建议提交系统</h1>#}
+{#    <p>扫描下方二维码提交您的建议（完全匿名）</p>#}
+{##}
+{#    <div style="margin: 30px 0;">#}
+{#        <img src="data:image/png;base64,{{ qr_code }}" #}
+{#             alt="提交建议二维码" #}
+{#             style="max-width: 300px; width: 100%;">#}
+{#    </div>#}
+{##}
+{#    <p><small>或访问链接: <code>{{ submit_url }}</code></small></p>#}
+{##}
+{#    <div style="margin-top: 30px;">#}
+{#        <a href="{% url 'admin_login' %}" class="btn">管理员入口</a>#}
+{#    </div>#}
+{#</div>#}
+{##}
+{#<div class="card">#}
+{#    <h3>使用说明：</h3>#}
+{#    <ul>#}
+{#        <li>使用手机扫描二维码进入建议提交页面</li>#}
+{#        <li>所有提交均为完全匿名，不记录任何个人信息</li>#}
+{#        <li>建议内容将严格保密，仅管理员可见</li>#}
+{#        <li>可提交改进建议、问题反馈、表扬等内容</li>#}
+{#    </ul>#}
+{#</div>#}
+{#{% endblock %} #}
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>匿名建议系统 - 二维码修复版</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        .header {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .qr-section {
+            text-align: center;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        .qr-image {
+            max-width: 300px;
+            width: 100%;
+            margin: 15px 0;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+        }
+        .url-display {
+            background: #e9ecef;
+            padding: 12px;
+            border-radius: 8px;
+            word-break: break-all;
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 14px;
+            margin: 15px 0;
+            border: 1px solid #ced4da;
+        }
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background: #007bff;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 5px;
+            transition: all 0.3s;
+        }
+        .btn:hover {
+            background: #0056b3;
+            transform: translateY(-2px);
+        }
+        .btn-success {
+            background: #28a745;
+        }
+        .btn-warning {
+            background: #ffc107;
+            color: #212529;
+        }
+        .btn-info {
+            background: #17a2b8;
+        }
+        .network-info {
+            background: #e7f3ff;
+            border-left: 4px solid #007bff;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+        .warning-info {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            color: #856404;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        .status-success {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status-warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .status-error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .test-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        .test-result {
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 8px;
+            display: none;
+        }
+        .test-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .test-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .instructions {
+            background: #d1ecf1;
+            border-left: 4px solid #17a2b8;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+        code {
+            background: #f8f9fa;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📱 匿名建议提交系统</h1>
+            <p>扫描下方二维码提交您的建议（完全匿名）</p>
+        </div>
+
+        <div class="network-info">
+            <h3>🌐 网络连接信息</h3>
+            <p><strong>本机IP地址:</strong> <code>{{ local_ip }}</code></p>
+            <p><strong>服务器端口:</strong> <code>{{ server_port }}</code></p>
+            <p><strong>连接类型:</strong> 
+                <span class="status-badge {% if qr_type == 'network' %}status-success{% else %}status-warning{% endif %}">
+                    {% if qr_type == 'network' %}网络可访问{% else %}仅本地访问{% endif %}
+                </span>
+            </p>
+        </div>
+
+        {% if warning %}
+        <div class="warning-info">
+            <h3>⚠️ 注意</h3>
+            <p>{{ warning }}</p>
+            <p>请确保服务器以正确方式启动：<code>python manage.py runserver 0.0.0.0:8000</code></p>
+        </div>
+        {% endif %}
+
+        <div class="card">
+            <h2>
+                {% if qr_type == 'network' %}
+                    🎯 网络访问二维码 <span class="status-badge status-success">推荐</span>
+                {% else %}
+                    ⚠️ 本地访问二维码 <span class="status-badge status-warning">仅限本机</span>
+                {% endif %}
+            </h2>
+            
+            <div class="qr-section">
+                {% if qr_type == 'network' %}
+                    <img src="data:image/png;base64,{{ network_qr_code }}" 
+                         alt="网络访问二维码" 
+                         class="qr-image">
+                    <div class="url-display" id="networkUrl">{{ network_url }}</div>
+                {% else %}
+                    <img src="data:image/png;base64,{{ qr_code }}" 
+                         alt="本地访问二维码" 
+                         class="qr-image">
+                    <div class="url-display" id="localUrl">{{ local_url }}</div>
+                {% endif %}
+                
+                <div>
+                    <button class="btn" onclick="copyToClipboard('{% if qr_type == 'network' %}{{ network_url }}{% else %}{{ local_url }}{% endif %}')">
+                        复制链接
+                    </button>
+                    <button class="btn btn-warning" onclick="testConnection('{% if qr_type == 'network' %}{{ network_url }}{% else %}{{ local_url }}{% endif %}')">
+                        测试连接
+                    </button>
+                    <a href="{% url 'qr_debug' %}" class="btn btn-info">网络诊断</a>
+                </div>
+            </div>
+            
+            <div id="testResult" class="test-result"></div>
+        </div>
+
+        <div class="instructions">
+            <h3>💡 使用说明</h3>
+            <ol>
+                <li><strong>确保服务器正确启动：</strong>使用命令 <code>python manage.py runserver 0.0.0.0:8000</code></li>
+                <li><strong>网络连接：</strong>确保手机和电脑连接在同一WiFi网络</li>
+                <li><strong>测试连接：</strong>点击"测试连接"验证二维码链接是否有效</li>
+                <li><strong>扫描测试：</strong>使用手机扫描上方二维码</li>
+                <li><strong>备用方案：</strong>如果扫描无效，手动在手机浏览器输入上方显示的URL</li>
+            </ol>
+        </div>
+
+        <div class="card">
+            <h2>🚀 快速操作</h2>
+            <div>
+                <a href="{% url 'submit_suggestion' %}" class="btn">直接提交建议</a>
+{#                <a href="{% url 'qr_debug' %}" class="btn btn-info">网络诊断工具</a>#}
+                <a href="{% url 'admin_login' %}" class="btn">管理员入口</a>
+                <a href="/api/network/info/" class="btn btn-warning" target="_blank">网络信息API</a>
+            </div>
+        </div>
+
+        {% if qr_type == 'local' %}
+        <div class="warning-info">
+            <h3>🔧 解决方案</h3>
+            <p>当前二维码只能在电脑本地访问，手机无法扫描。请按以下步骤解决：</p>
+            <ol>
+                <li>停止当前服务器（Ctrl+C）</li>
+                <li>重新启动服务器：<code>python manage.py runserver 0.0.0.0:8000</code></li>
+                <li>刷新本页面查看新的网络可访问二维码</li>
+            </ol>
+        </div>
+        {% endif %}
+    </div>
+
+    <script>
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(function() {
+                alert('链接已复制到剪贴板：' + text);
+            }, function(err) {
+                console.error('复制失败: ', err);
+                // 备用方案
+                const textArea = document.createElement('textarea');
+                textArea.value = text;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                alert('链接已复制到剪贴板');
+            });
+        }
+        
+        function testConnection(url) {
+            const resultDiv = document.getElementById('testResult');
+            resultDiv.style.display = 'block';
+            resultDiv.className = 'test-result';
+            resultDiv.innerHTML = '正在测试连接...';
+            
+            const img = new Image();
+            const startTime = new Date().getTime();
+            
+            img.onload = function() {
+                const endTime = new Date().getTime();
+                const duration = endTime - startTime;
+                resultDiv.className = 'test-result test-success';
+                resultDiv.innerHTML = `✅ 连接成功！响应时间: ${duration}ms<br>URL: ${url}`;
+            };
+            
+            img.onerror = function() {
+                resultDiv.className = 'test-result test-error';
+                resultDiv.innerHTML = `❌ 连接失败！<br>
+                <strong>可能的原因：</strong><br>
+                1. 服务器未运行或运行在错误地址<br>
+                2. 防火墙阻止了连接<br>
+                3. 手机和电脑不在同一网络<br>
+                4. 端口被占用<br><br>
+                <strong>解决方案：</strong><br>
+                - 确保运行: <code>python manage.py runserver 0.0.0.0:8000</code><br>
+                - 检查防火墙设置<br>
+                - 验证网络连接<br><br>
+                URL: ${url}`;
+            };
+            
+            img.src = url + '?t=' + new Date().getTime();
+        }
+        
+        // 页面加载时自动测试连接
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                const testUrl = '{% if qr_type == 'network' %}{{ network_url }}{% else %}{{ local_url }}{% endif %}';
+                testConnection(testUrl);
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
